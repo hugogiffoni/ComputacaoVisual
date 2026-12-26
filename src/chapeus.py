@@ -1,0 +1,97 @@
+import math
+import os
+
+import cv2
+import numpy as np
+
+PASTA_CHAPEUS = os.path.join(os.path.dirname(__file__), "..", "assets", "chapeus")
+
+#escala: largura do chapeu em relacao a largura da face
+#subida: distancia dos olhos a base do chapeu, em relacao a largura da face
+CHAPEUS = [
+    {"nome": "cartola", "escala": 1.5, "subida": 0.40},
+    {"nome": "coroa", "escala": 1.1, "subida": 0.45},
+    {"nome": "cowboy", "escala": 1.9, "subida": 0.35},
+    {"nome": "festa", "escala": 0.9, "subida": 0.50}]
+
+
+def carregar_chapeus():
+    """Le os PNG dos chapeus e devolve a lista com as imagens
+    Lanca FileNotFoundError se faltar algum ficheiro
+    """
+    chapeus = []
+    for dados in CHAPEUS:
+        caminho = os.path.join(PASTA_CHAPEUS, dados["nome"] + ".png")
+        #IMREAD_UNCHANGED mantem o canal alfa (a transparencia)
+        imagem = cv2.imread(caminho, cv2.IMREAD_UNCHANGED)
+        if imagem is None:
+            raise FileNotFoundError(f"Erro: chapeu '{caminho}' nao encontrado.")
+
+        chapeu = {
+            "nome": dados["nome"],
+            "escala": dados["escala"],
+            "subida": dados["subida"],
+            "imagem": imagem}
+        chapeus.append(chapeu)
+
+    return chapeus
+
+
+def rodar(imagem, angulo):
+    """Roda uma imagem BGRA em torno do centro, sem cortar os cantos"""
+    altura, largura = imagem.shape[:2]
+
+    #a diagonal e o maior tamanho que a imagem pode ocupar depois de rodada
+    lado = int(math.hypot(largura, altura)) + 1
+    quadro = np.zeros((lado, lado, 4), dtype=np.uint8)
+    x = (lado - largura) // 2
+    y = (lado - altura) // 2
+    quadro[y:y + altura, x:x + largura] = imagem
+
+    #o OpenCV roda ao contrario dos ponteiros do relogio, por isso o sinal menos
+    matriz = cv2.getRotationMatrix2D((lado / 2, lado / 2), -angulo, 1.0)
+    return cv2.warpAffine(quadro, matriz, (lado, lado))
+
+
+def sobrepor(frame, imagem, centro_x, centro_y):
+    """Desenha uma imagem BGRA no frame, com transparencia
+    A parte que fica fora do frame e cortada
+    """
+    altura, largura = imagem.shape[:2]
+    altura_frame, largura_frame = frame.shape[:2]
+
+    x = int(centro_x - largura / 2)
+    y = int(centro_y - altura / 2)
+
+    #zona do frame onde a imagem cabe
+    x1 = max(x, 0)
+    y1 = max(y, 0)
+    x2 = min(x + largura, largura_frame)
+    y2 = min(y + altura, altura_frame)
+    if x1 >= x2 or y1 >= y2:
+        return
+
+    recorte = imagem[y1 - y:y2 - y, x1 - x:x2 - x]
+    fundo = frame[y1:y2, x1:x2]
+
+    #alpha blending: alfa 1 mostra o chapeu, alfa 0 mostra o fundo
+    alfa = recorte[:, :, 3:4] / 255.0
+    frame[y1:y2, x1:x2] = recorte[:, :, :3] * alfa + fundo * (1 - alfa)
+
+
+def desenhar_chapeu(frame, chapeu, face):
+    """Coloca o chapeu na cabeca, com o tamanho e a inclinacao da face"""
+    altura_png, largura_png = chapeu["imagem"].shape[:2]
+
+    largura = max(int(face["largura"] * chapeu["escala"]), 1)
+    altura = max(int(largura * altura_png / largura_png), 1)
+    imagem = cv2.resize(chapeu["imagem"], (largura, altura), interpolation=cv2.INTER_AREA)
+    imagem = rodar(imagem, face["angulo"])
+
+    #do meio dos olhos ate ao centro do chapeu, na direcao do topo da cabeca
+    distancia = face["largura"] * chapeu["subida"] + altura / 2
+    angulo = math.radians(face["angulo"])
+    centro_x = face["x"] + distancia * math.sin(angulo)
+    centro_y = face["y"] - distancia * math.cos(angulo)
+
+    sobrepor(frame, imagem, centro_x, centro_y)

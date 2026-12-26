@@ -1,0 +1,10 @@
+# Ambiente virtual e cache do Python
+.venv/
+__pycache__/
+*.pyc
+
+# Pesos dos modelos (descarregam-se com src/descarregar_modelos.py)
+models/
+
+# Fotos tiradas pela aplicacao
+fotos/
