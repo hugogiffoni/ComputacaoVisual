@@ -9,10 +9,10 @@ PASTA_CHAPEUS = os.path.join(os.path.dirname(__file__), "..", "assets", "chapeus
 #escala: largura do chapeu em relacao a largura da face
 #subida: distancia dos olhos a base do chapeu, em relacao a largura da face
 CHAPEUS = [
-    {"nome": "cartola", "escala": 1.5, "subida": 0.40},
-    {"nome": "coroa", "escala": 1.1, "subida": 0.45},
-    {"nome": "cowboy", "escala": 1.9, "subida": 0.35},
-    {"nome": "festa", "escala": 0.9, "subida": 0.50}]
+    {"nome": "cartola", "escala": 1.65, "subida": 0.40},
+    {"nome": "coroa", "escala": 1.21, "subida": 0.45},
+    {"nome": "cowboy", "escala": 2.09, "subida": 0.35},
+    {"nome": "festa", "escala": 0.99, "subida": 0.50}]
 
 
 def carregar_chapeus():
