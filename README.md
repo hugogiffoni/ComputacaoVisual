@@ -12,6 +12,7 @@ Aplicação de Realidade Aumentada que coloca chapéus virtuais na cabeça do ut
 |---|---|---|
 | Face detetada | Aparece um chapéu na cabeça, que segue a face e inclina com ela | MediaPipe Face Detector |
 | Palma aberta | Troca para o chapéu seguinte (cartola, coroa, cowboy, festa) | MediaPipe Gesture Recognizer |
+| Punho fechado | Contagem 3-2-1 e tira uma foto, guardada na pasta `fotos/` | MediaPipe Gesture Recognizer |
 
 ## Instalação
 
@@ -36,6 +37,7 @@ python src/main.py
 ```
 
 - Abrir a palma da mão em frente à câmara para trocar de chapéu. Para trocar outra vez, fechar ou baixar a mão e voltar a abrir.
+- Manter o punho fechado cerca de 1 segundo para tirar uma foto. A foto é tirada 3 segundos depois, por isso há tempo para baixar a mão. Durante a contagem, o chapéu não muda.
 - Carregar em ESC para sair.
 
 ## Organização do código
@@ -46,5 +48,6 @@ python src/main.py
 | `src/face.py` | Deteta a face e calcula a posição, o tamanho e a inclinação |
 | `src/gestos.py` | Reconhece o gesto da mão e decide quando ele começa |
 | `src/chapeus.py` | Carrega, roda e desenha os chapéus com transparência |
+| `src/foto.py` | Guarda a foto com a data e a hora no nome |
 | `src/criar_chapeus.py` | Desenha os PNG dos chapéus com o OpenCV |
 | `src/descarregar_modelos.py` | Descarrega os pesos dos modelos |

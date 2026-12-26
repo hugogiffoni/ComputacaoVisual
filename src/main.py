@@ -1,4 +1,5 @@
 #Correr na pasta do projeto com:  python src/main.py
+import math
 import os
 import time
 
@@ -7,6 +8,7 @@ import mediapipe as mp
 
 from chapeus import carregar_chapeus, desenhar_chapeu
 from face import criar_detetor, detetar_face, suavizar
+from foto import guardar_foto
 from gestos import criar_controlo, criar_reconhecedor, gesto_comecou, reconhecer_gesto
 
 PASTA_MODELOS = os.path.join(os.path.dirname(__file__), "..", "models")
@@ -15,6 +17,9 @@ MODELO_GESTOS = os.path.join(PASTA_MODELOS, "gesture_recognizer.task")
 
 JANELA = "Chapeu Maluco"
 TECLA_ESC = 27
+
+#segundos entre o punho fechado e a foto
+TEMPO_CONTAGEM = 3
 
 
 def abrir_camera():
@@ -36,6 +41,16 @@ def escrever(frame, texto, x, y):
     (largura, altura), base = cv2.getTextSize(texto, cv2.FONT_HERSHEY_SIMPLEX, 0.7, 2)
     cv2.rectangle(frame, (x - 5, y - altura - 5), (x + largura + 5, y + base + 2), (0, 0, 0), -1)
     cv2.putText(frame, texto, (x, y), cv2.FONT_HERSHEY_SIMPLEX, 0.7, (255, 255, 255), 2)
+
+
+def escrever_contagem(frame, segundos):
+    """Mostra o numero da contagem decrescente em grande, no centro da imagem"""
+    altura, largura = frame.shape[:2]
+    texto = str(segundos)
+    (largura_texto, altura_texto), _ = cv2.getTextSize(texto, cv2.FONT_HERSHEY_SIMPLEX, 6, 12)
+    x = (largura - largura_texto) // 2
+    y = (altura + altura_texto) // 2
+    cv2.putText(frame, texto, (x, y), cv2.FONT_HERSHEY_SIMPLEX, 6, (0, 255, 255), 12)
 
 
 def main():
@@ -60,6 +75,7 @@ def main():
     chapeu_atual = 0
     face = None
     controlo = criar_controlo()
+    hora_foto = None
     inicio = time.monotonic()
     tempo_ms = 0
 
@@ -77,14 +93,37 @@ def main():
             #o MediaPipe exige que o tempo aumente sempre de um frame para o outro
             tempo_ms = max(int((time.monotonic() - inicio) * 1000), tempo_ms + 1)
 
+            #Gestos da mao
+            agora = time.monotonic()
             gesto = reconhecer_gesto(reconhecedor, imagem_mp, tempo_ms)
-            if gesto_comecou(controlo, gesto, time.monotonic()) == "Open_Palm":
+            gesto_novo = gesto_comecou(controlo, gesto, agora)
+
+            #durante a contagem os gestos nao fazem nada, para o chapeu nao mudar na foto
+            if hora_foto is not None:
+                gesto_novo = None
+
+            if gesto_novo == "Open_Palm":
                 #o resto da divisao faz voltar ao primeiro depois do ultimo
                 chapeu_atual = (chapeu_atual + 1) % len(chapeus)
 
+            elif gesto_novo == "Closed_Fist":
+                hora_foto = agora + TEMPO_CONTAGEM
+
+            #Chapeu na cabeca
             face = suavizar(face, detetar_face(detetor_face, imagem_mp, tempo_ms))
             if face is not None:
                 desenhar_chapeu(frame, chapeus[chapeu_atual], face)
+
+            #Foto: guarda-se antes de escrever os textos, para nao aparecerem na imagem
+            if hora_foto is not None:
+                falta = hora_foto - agora
+                if falta > 0:
+                    escrever_contagem(frame, math.ceil(falta))
+                else:
+                    nome_foto = guardar_foto(frame)
+                    if nome_foto is not None:
+                        print(f"Foto guardada: {nome_foto}")
+                    hora_foto = None
 
             escrever(frame, f"Chapeu: {chapeus[chapeu_atual]['nome']}", 10, 30)
 

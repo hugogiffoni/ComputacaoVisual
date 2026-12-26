@@ -3,8 +3,10 @@ from mediapipe.tasks.python import vision
 
 CONFIANCA_MINIMA = 0.5
 
-#o gesto so conta depois de aparecer em 3 frames seguidos (evita falsos gestos)
-FRAMES_MINIMOS = 3
+#segundos seguidos que cada gesto tem de durar para contar (evita falsos gestos)
+#o punho demora mais, porque a mao a levantar pode parecer um punho
+TEMPO_MINIMO = {"Closed_Fist": 0.8}
+TEMPO_MINIMO_NORMAL = 0.15
 
 #segundos entre dois disparos do mesmo gesto
 INTERVALO = 1.0
@@ -44,7 +46,7 @@ def criar_controlo():
     controlo = {
         "gesto": None,
         "candidato": None,
-        "frames": 0,
+        "desde": 0.0,
         "ultimo_disparo": {}}
     return controlo
 
@@ -53,14 +55,16 @@ def gesto_comecou(controlo, gesto, agora):
     """Devolve o gesto so no momento em que ele comeca, senao devolve None
     Assim a palma aberta parada em frente a camara troca o chapeu uma unica vez
     """
-    #contar ha quantos frames seguidos aparece o mesmo gesto
-    if gesto == controlo["candidato"]:
-        controlo["frames"] += 1
-    else:
+    #guardar o momento em que este gesto apareceu
+    if gesto != controlo["candidato"]:
         controlo["candidato"] = gesto
-        controlo["frames"] = 1
+        controlo["desde"] = agora
 
-    if controlo["frames"] < FRAMES_MINIMOS or gesto == controlo["gesto"]:
+    if gesto == controlo["gesto"]:
+        return None
+
+    #ainda nao durou o suficiente
+    if agora - controlo["desde"] < TEMPO_MINIMO.get(gesto, TEMPO_MINIMO_NORMAL):
         return None
 
     #o gesto mudou mesmo (None quer dizer que a mao saiu)
