@@ -10,10 +10,12 @@ from chapeus import carregar_chapeus, desenhar_chapeu
 from face import criar_detetor, detetar_face, suavizar
 from foto import guardar_foto
 from gestos import criar_controlo, criar_reconhecedor, gesto_comecou, reconhecer_gesto
+from objetos import FRAMES_ENTRE_DETECOES, TELEMOVEL, criar_detetor_objetos, detetar_objetos
 
 PASTA_MODELOS = os.path.join(os.path.dirname(__file__), "..", "models")
 MODELO_FACE = os.path.join(PASTA_MODELOS, "blaze_face_short_range.tflite")
 MODELO_GESTOS = os.path.join(PASTA_MODELOS, "gesture_recognizer.task")
+MODELO_OBJETOS = os.path.join(PASTA_MODELOS, "yolo11n.pt")
 
 JANELA = "Chapeu Maluco"
 TECLA_ESC = 27
@@ -53,11 +55,24 @@ def escrever_contagem(frame, segundos):
     cv2.putText(frame, texto, (x, y), cv2.FONT_HERSHEY_SIMPLEX, 6, (0, 255, 255), 12)
 
 
+def escrever_aviso(frame, agora):
+    """Mostra o aviso do telemovel a piscar: metade do segundo visivel, metade escondido"""
+    if agora % 1 < 0.5:
+        altura, largura = frame.shape[:2]
+        texto = "LARGA O TELEMÓVEL!"
+        (largura_texto, altura_texto), _ = cv2.getTextSize(texto, cv2.FONT_HERSHEY_SIMPLEX, 1.3, 3)
+        x = (largura - largura_texto) // 2
+        y = altura - 30
+        cv2.rectangle(frame, (x - 15, y - altura_texto - 15), (x + largura_texto + 15, y + 15), (0, 0, 255), -1)
+        cv2.putText(frame, texto, (x, y), cv2.FONT_HERSHEY_SIMPLEX, 1.3, (255, 255, 255), 3)
+
+
 def main():
     try:
         chapeus = carregar_chapeus()
         detetor_face = criar_detetor(MODELO_FACE)
         reconhecedor = criar_reconhecedor(MODELO_GESTOS)
+        detetor_objetos = criar_detetor_objetos(MODELO_OBJETOS)
     except FileNotFoundError as erro:
         print(erro)
         print("Correr primeiro: python src/descarregar_modelos.py")
@@ -76,6 +91,8 @@ def main():
     face = None
     controlo = criar_controlo()
     hora_foto = None
+    objetos = []
+    num_frame = 0
     inicio = time.monotonic()
     tempo_ms = 0
 
@@ -109,6 +126,11 @@ def main():
             elif gesto_novo == "Closed_Fist":
                 hora_foto = agora + TEMPO_CONTAGEM
 
+            #Objetos: entre duas detecoes usa-se o resultado anterior
+            if num_frame % FRAMES_ENTRE_DETECOES == 0:
+                objetos = detetar_objetos(detetor_objetos, frame)
+            num_frame += 1
+
             #Chapeu na cabeca
             face = suavizar(face, detetar_face(detetor_face, imagem_mp, tempo_ms))
             if face is not None:
@@ -126,6 +148,8 @@ def main():
                     hora_foto = None
 
             escrever(frame, f"Chapeu: {chapeus[chapeu_atual]['nome']}", 10, 30)
+            if TELEMOVEL in objetos:
+                escrever_aviso(frame, agora)
 
             cv2.imshow(JANELA, frame)
             if cv2.waitKey(1) & 0xFF == TECLA_ESC:

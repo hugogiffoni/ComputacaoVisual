@@ -13,6 +13,7 @@ Aplicação de Realidade Aumentada que coloca chapéus virtuais na cabeça do ut
 | Face detetada | Aparece um chapéu na cabeça, que segue a face e inclina com ela | MediaPipe Face Detector |
 | Palma aberta | Troca para o chapéu seguinte (cartola, coroa, cowboy, festa) | MediaPipe Gesture Recognizer |
 | Punho fechado | Contagem 3-2-1 e tira uma foto, guardada na pasta `fotos/` | MediaPipe Gesture Recognizer |
+| Telemóvel na imagem | Aviso "LARGA O TELEMÓVEL!" a piscar | YOLO11n (COCO) |
 
 ## Instalação
 
@@ -25,10 +26,11 @@ pip install -r requirements.txt
 python src/descarregar_modelos.py
 ```
 
-O último comando descarrega os pesos dos modelos para a pasta `models/`. Os pesos não estão no repositório. São os modelos oficiais do MediaPipe:
+O último comando descarrega os pesos dos modelos para a pasta `models/`. Os pesos não estão no repositório. São os modelos oficiais do MediaPipe e da Ultralytics:
 
 - [Face Detector](https://ai.google.dev/edge/mediapipe/solutions/vision/face_detector) (`blaze_face_short_range.tflite`)
 - [Gesture Recognizer](https://ai.google.dev/edge/mediapipe/solutions/vision/gesture_recognizer) (`gesture_recognizer.task`)
+- [YOLO11n](https://docs.ultralytics.com/models/yolo11/) (`yolo11n.pt`)
 
 ## Utilização
 
@@ -48,6 +50,7 @@ python src/main.py
 | `src/face.py` | Deteta a face e calcula a posição, o tamanho e a inclinação |
 | `src/gestos.py` | Reconhece o gesto da mão e decide quando ele começa |
 | `src/chapeus.py` | Carrega, roda e desenha os chapéus com transparência |
+| `src/objetos.py` | Deteta objetos com o YOLO |
 | `src/foto.py` | Guarda a foto com a data e a hora no nome |
 | `src/criar_chapeus.py` | Desenha os PNG dos chapéus com o OpenCV |
 | `src/descarregar_modelos.py` | Descarrega os pesos dos modelos |
