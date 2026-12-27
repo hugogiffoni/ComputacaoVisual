@@ -40,6 +40,7 @@ python src/main.py
 
 - Abrir a palma da mão em frente à câmara para trocar de chapéu. Para trocar outra vez, fechar ou baixar a mão e voltar a abrir.
 - Manter o punho fechado cerca de 1 segundo para tirar uma foto. A foto é tirada 3 segundos depois, por isso há tempo para baixar a mão. Durante a contagem, o chapéu não muda.
+- O número de frames por segundo (FPS) aparece no canto superior direito.
 - Carregar em ESC para sair.
 
 ## Organização do código

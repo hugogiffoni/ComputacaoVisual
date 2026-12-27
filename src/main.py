@@ -45,6 +45,15 @@ def escrever(frame, texto, x, y):
     cv2.putText(frame, texto, (x, y), cv2.FONT_HERSHEY_SIMPLEX, 0.7, (255, 255, 255), 2)
 
 
+def calcular_fps(fps, duracao):
+    """Devolve os frames por segundo, misturados com o valor anterior
+    Sem esta mistura o numero mudava tao depressa que nao se conseguia ler
+    """
+    if duracao <= 0:
+        return fps
+    return fps * 0.9 + (1 / duracao) * 0.1
+
+
 def escrever_contagem(frame, segundos):
     """Mostra o numero da contagem decrescente em grande, no centro da imagem"""
     altura, largura = frame.shape[:2]
@@ -93,6 +102,8 @@ def main():
     hora_foto = None
     objetos = []
     num_frame = 0
+    fps = 0.0
+    hora_anterior = time.monotonic()
     inicio = time.monotonic()
     tempo_ms = 0
 
@@ -112,6 +123,8 @@ def main():
 
             #Gestos da mao
             agora = time.monotonic()
+            fps = calcular_fps(fps, agora - hora_anterior)
+            hora_anterior = agora
             gesto = reconhecer_gesto(reconhecedor, imagem_mp, tempo_ms)
             gesto_novo = gesto_comecou(controlo, gesto, agora)
 
@@ -148,6 +161,7 @@ def main():
                     hora_foto = None
 
             escrever(frame, f"Chapeu: {chapeus[chapeu_atual]['nome']}", 10, 30)
+            escrever(frame, f"FPS: {fps:.0f}", frame.shape[1] - 100, 30)
             if TELEMOVEL in objetos:
                 escrever_aviso(frame, agora)
 
