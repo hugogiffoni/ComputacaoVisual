@@ -7,7 +7,7 @@ import cv2
 import mediapipe as mp
 import numpy as np
 
-from chapeus import carregar_chapeus, desenhar_chapeu
+from chapeus import CHAPEUS, CHAPEUS_OBJETOS, carregar_chapeus, desenhar_chapeu, escolher_chapeu_objeto
 from face import criar_detetor, detetar_face, suavizar
 from foto import guardar_foto
 from gestos import criar_controlo, criar_reconhecedor, gesto_comecou, reconhecer_gesto
@@ -28,6 +28,9 @@ TEMPO_CONTAGEM = 3
 PASSO_TAMANHO = 0.2
 TAMANHO_MINIMO = 0.6
 TAMANHO_MAXIMO = 1.6
+
+#segundos que o chapeu do objeto fica depois de o YOLO deixar de ver o objeto
+TEMPO_OBJETO = 1.0
 
 #segundos que dura o flash e segundos em que se ve a mensagem da foto
 TEMPO_FLASH = 0.4
@@ -97,7 +100,8 @@ def escrever_aviso(frame, agora):
 
 def main():
     try:
-        chapeus = carregar_chapeus()
+        chapeus = carregar_chapeus(CHAPEUS)
+        chapeus_objetos = carregar_chapeus(CHAPEUS_OBJETOS)
         detetor_face = criar_detetor(MODELO_FACE)
         reconhecedor = criar_reconhecedor(MODELO_GESTOS)
         detetor_objetos = criar_detetor_objetos(MODELO_OBJETOS)
@@ -124,6 +128,8 @@ def main():
     hora_mensagem = None
     mensagem = ""
     objetos = []
+    chapeu_objeto = None
+    hora_objeto = 0.0
     num_frame = 0
     fps = 0.0
     hora_anterior = time.monotonic()
@@ -179,10 +185,22 @@ def main():
                 objetos = detetar_objetos(detetor_objetos, frame)
             num_frame += 1
 
-            #Chapeu na cabeca
+            #o YOLO pode falhar um frame, por isso o chapeu do objeto fica mais um pouco
+            encontrado = escolher_chapeu_objeto(chapeus_objetos, objetos)
+            if encontrado is not None:
+                chapeu_objeto = encontrado
+                hora_objeto = agora
+            elif agora - hora_objeto > TEMPO_OBJETO:
+                chapeu_objeto = None
+
+            #Chapeu na cabeca: o do objeto tem prioridade sobre o escolhido com os gestos
+            chapeu = chapeus[chapeu_atual]
+            if chapeu_objeto is not None:
+                chapeu = chapeu_objeto
+
             face = suavizar(face, detetar_face(detetor_face, imagem_mp, tempo_ms))
             if face is not None and chapeu_visivel:
-                desenhar_chapeu(frame, chapeus[chapeu_atual], face, tamanho)
+                desenhar_chapeu(frame, chapeu, face, tamanho)
 
             #Foto: guarda-se antes de escrever os textos, para nao aparecerem na imagem
             if hora_foto is not None:
@@ -208,7 +226,7 @@ def main():
                 else:
                     hora_mensagem = None
 
-            escrever(frame, f"Chapeu: {chapeus[chapeu_atual]['nome']}", 10, 30)
+            escrever(frame, f"Chapeu: {chapeu['nome']}", 10, 30)
             escrever(frame, f"FPS: {fps:.0f}", frame.shape[1] - 100, 30)
             if TELEMOVEL in objetos:
                 escrever_aviso(frame, agora)

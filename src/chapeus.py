@@ -14,27 +14,38 @@ CHAPEUS = [
     {"nome": "cowboy", "escala": 2.09, "subida": 0.35},
     {"nome": "festa", "escala": 0.99, "subida": 0.50}]
 
+#chapeus que so aparecem quando o YOLO encontra um objeto (nome do objeto no COCO)
+CHAPEUS_OBJETOS = [
+    {"nome": "cozinheiro", "escala": 1.20, "subida": 0.40, "objeto": "cup"},
+    {"nome": "pirata", "escala": 1.80, "subida": 0.35, "objeto": "bottle"}]
 
-def carregar_chapeus():
-    """Le os PNG dos chapeus e devolve a lista com as imagens
+
+def carregar_chapeus(lista):
+    """Le os PNG de uma lista de chapeus e devolve-a com as imagens
     Lanca FileNotFoundError se faltar algum ficheiro
     """
     chapeus = []
-    for dados in CHAPEUS:
+    for dados in lista:
         caminho = os.path.join(PASTA_CHAPEUS, dados["nome"] + ".png")
         #IMREAD_UNCHANGED mantem o canal alfa (a transparencia)
         imagem = cv2.imread(caminho, cv2.IMREAD_UNCHANGED)
         if imagem is None:
             raise FileNotFoundError(f"Erro: chapeu '{caminho}' nao encontrado.")
 
-        chapeu = {
-            "nome": dados["nome"],
-            "escala": dados["escala"],
-            "subida": dados["subida"],
-            "imagem": imagem}
+        #copia os dados do chapeu e junta a imagem
+        chapeu = dados.copy()
+        chapeu["imagem"] = imagem
         chapeus.append(chapeu)
 
     return chapeus
+
+
+def escolher_chapeu_objeto(chapeus_objetos, objetos):
+    """Devolve o chapeu do primeiro objeto encontrado, ou None se nao houver nenhum"""
+    for chapeu in chapeus_objetos:
+        if chapeu["objeto"] in objetos:
+            return chapeu
+    return None
 
 
 def rodar(imagem, angulo):

@@ -1,4 +1,4 @@
-#Desenha os 4 chapeus e guarda-os em assets/chapeus (PNG com transparencia)
+#Desenha os chapeus e guarda-os em assets/chapeus (PNG com transparencia)
 #So e preciso correr outra vez se quisermos mudar os desenhos
 import os
 
@@ -22,6 +22,7 @@ CASTANHO = (45, 85, 140, 255)
 CASTANHO_ESCURO = (25, 50, 90, 255)
 ROSA = (170, 90, 235, 255)
 BRANCO = (255, 255, 255, 255)
+CINZENTO_CLARO = (215, 210, 210, 255)
 
 
 def nova_imagem():
@@ -84,6 +85,36 @@ def desenhar_festa():
     return img
 
 
+def desenhar_cozinheiro():
+    img = nova_imagem()
+    #parte de cima fofa, feita com circulos
+    for centro in [(450, 520), (800, 400), (1150, 520), (630, 480), (970, 480)]:
+        cv2.circle(img, centro, 260, BRANCO, -1)
+    poligono(img, [(400, 650), (1200, 650), (1150, 1200), (450, 1200)], BRANCO)
+    #pregas e faixa
+    for x in [620, 800, 980]:
+        cv2.line(img, (x, 680), (x, 960), CINZENTO_CLARO, 16)
+    cv2.rectangle(img, (440, 1000), (1160, 1200), CINZENTO_CLARO, -1)
+    return img
+
+
+def desenhar_pirata():
+    img = nova_imagem()
+    poligono(img, [(80, 900), (330, 560), (800, 220), (1270, 560), (1520, 900),
+                   (1250, 1120), (800, 1200), (350, 1120)], PRETO)
+    #borda dourada
+    cv2.polylines(img, [np.array([(80, 900), (350, 1120), (800, 1200), (1250, 1120), (1520, 900)],
+                                 dtype=np.int32)], False, DOURADO, 45)
+    #caveira com os ossos cruzados
+    cv2.line(img, (590, 880), (1010, 1040), BRANCO, 45)
+    cv2.line(img, (1010, 880), (590, 1040), BRANCO, 45)
+    cv2.circle(img, (800, 740), 170, BRANCO, -1)
+    cv2.rectangle(img, (710, 840), (890, 960), BRANCO, -1)
+    cv2.circle(img, (735, 740), 45, PRETO, -1)
+    cv2.circle(img, (865, 740), 45, PRETO, -1)
+    return img
+
+
 def recortar(imagem):
     """Tira as margens transparentes, para a base do chapeu ficar no fundo da imagem"""
     x, y, w, h = cv2.boundingRect(imagem[:, :, 3])
@@ -97,7 +128,9 @@ def main():
         "cartola": desenhar_cartola(),
         "coroa": desenhar_coroa(),
         "cowboy": desenhar_cowboy(),
-        "festa": desenhar_festa()}
+        "festa": desenhar_festa(),
+        "cozinheiro": desenhar_cozinheiro(),
+        "pirata": desenhar_pirata()}
 
     for nome in desenhos:
         chapeu = recortar(desenhos[nome])
