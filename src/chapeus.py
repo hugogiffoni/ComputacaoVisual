@@ -104,6 +104,12 @@ def efeito_da_pose(pose, agora):
         #uma volta completa por segundo
         return 0.2, agora * 360 % 360
 
+    #com o tronco inclinado o chapeu descai para esse lado
+    if pose == "inclinado_direita":
+        return 0.0, 25
+    if pose == "inclinado_esquerda":
+        return 0.0, -25
+
     return 0.0, 0
 
 

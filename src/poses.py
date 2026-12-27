@@ -5,6 +5,9 @@ from mediapipe.tasks.python import vision
 
 VISIBILIDADE_MINIMA = 0.5
 
+#graus que os ombros tem de inclinar para contar como tronco inclinado
+INCLINACAO_MINIMA = 15
+
 #as poses mudam devagar, por isso o modelo so corre de 3 em 3 frames
 FRAMES_ENTRE_POSES = 3
 
@@ -17,7 +20,9 @@ PULSOS = (15, 16)
 NOMES_POSES = {
     "bracos_no_ar": "bracos no ar",
     "mao_na_cabeca": "mao na cabeca",
-    "pose_t": "bracos em T"}
+    "pose_t": "bracos em T",
+    "inclinado_esquerda": "inclinado para a esquerda",
+    "inclinado_direita": "inclinado para a direita"}
 
 
 def criar_detetor_pose(caminho_modelo):
@@ -99,5 +104,17 @@ def descobrir_pose(pontos):
 
         if a_altura == 2 and distancia(pulsos[0], pulsos[1]) > ombros * 2.2:
             return "pose_t"
+
+    #tronco inclinado: a linha dos ombros deixa de estar na horizontal
+    esquerdo = ombro1
+    direito = ombro2
+    if ombro1["x"] > ombro2["x"]:
+        esquerdo = ombro2
+        direito = ombro1
+    inclinacao = math.degrees(math.atan2(direito["y"] - esquerdo["y"], direito["x"] - esquerdo["x"]))
+    if inclinacao > INCLINACAO_MINIMA:
+        return "inclinado_direita"
+    if inclinacao < -INCLINACAO_MINIMA:
+        return "inclinado_esquerda"
 
     return None
