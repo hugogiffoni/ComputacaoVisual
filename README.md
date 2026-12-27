@@ -52,6 +52,7 @@ python src/main.py
 - Manter o punho fechado cerca de 1 segundo para tirar uma foto. A foto é tirada 3 segundos depois, por isso há tempo para baixar a mão. Durante a contagem, o chapéu não muda.
 - Mostrar um copo, uma garrafa, um livro ou uma banana à câmara para aparecer o chapéu desse objeto.
 - O número de frames por segundo (FPS) aparece no canto superior direito.
+- Carregar em H para abrir ou fechar a ajuda no ecrã.
 - Carregar em ESC para sair.
 
 ## Organização do código

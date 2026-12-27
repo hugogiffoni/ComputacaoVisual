@@ -21,6 +21,16 @@ MODELO_OBJETOS = os.path.join(PASTA_MODELOS, "yolo11n.pt")
 JANELA = "Chapeu Maluco"
 TECLA_ESC = 27
 
+#linhas do painel de ajuda, que abre e fecha com a tecla H
+AJUDA = [
+    "Palma aberta: chapeu seguinte",
+    "V: chapeu anterior",
+    "Polegar cima/baixo: tamanho",
+    "Indicador: esconder/mostrar",
+    "Punho fechado: foto",
+    "Copo, garrafa, livro, banana: chapeu especial",
+    "ESC: sair"]
+
 #segundos entre o punho fechado e a foto
 TEMPO_CONTAGEM = 3
 
@@ -56,6 +66,14 @@ def escrever(frame, texto, x, y):
     (largura, altura), base = cv2.getTextSize(texto, cv2.FONT_HERSHEY_SIMPLEX, 0.7, 2)
     cv2.rectangle(frame, (x - 5, y - altura - 5), (x + largura + 5, y + base + 2), (0, 0, 0), -1)
     cv2.putText(frame, texto, (x, y), cv2.FONT_HERSHEY_SIMPLEX, 0.7, (255, 255, 255), 2)
+
+
+def escrever_ajuda(frame):
+    """Escreve a lista de comandos, uma linha por baixo da outra"""
+    y = 140
+    for linha in AJUDA:
+        escrever(frame, linha, 10, y)
+        y += 35
 
 
 def calcular_fps(fps, duracao):
@@ -127,6 +145,7 @@ def main():
     hora_foto = None
     hora_mensagem = None
     mensagem = ""
+    mostrar_ajuda = False
     objetos = []
     chapeu_objeto = None
     hora_objeto = 0.0
@@ -228,12 +247,18 @@ def main():
 
             escrever(frame, f"Chapeu: {chapeu['nome']}", 10, 30)
             escrever(frame, f"FPS: {fps:.0f}", frame.shape[1] - 100, 30)
+            escrever(frame, "H: ajuda", frame.shape[1] - 115, 65)
+            if mostrar_ajuda:
+                escrever_ajuda(frame)
             if TELEMOVEL in objetos:
                 escrever_aviso(frame, agora)
 
             cv2.imshow(JANELA, frame)
-            if cv2.waitKey(1) & 0xFF == TECLA_ESC:
+            tecla = cv2.waitKey(1) & 0xFF
+            if tecla == TECLA_ESC:
                 break
+            if tecla in (ord("h"), ord("H")):
+                mostrar_ajuda = not mostrar_ajuda
 
     finally:
         camera.release()
