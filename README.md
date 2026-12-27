@@ -4,7 +4,7 @@
 **Curso:** LESTI, Instituto Superior de Engenharia, Universidade do Algarve
 **Autor:** Hugo Santos / 91340
 
-Aplicação de Realidade Aumentada que coloca chapéus virtuais na cabeça do utilizador através da webcam. O chapéu troca-se com um gesto da mão, sem tocar no teclado.
+Aplicação de Realidade Aumentada que coloca chapéus virtuais na cabeça do utilizador através da webcam. A aplicação reage a gestos da mão, a poses do corpo e a objetos mostrados à câmara, sem ser preciso tocar no teclado.
 
 ## Funcionalidades
 
@@ -61,6 +61,25 @@ python src/main.py
 - O número de frames por segundo (FPS) aparece no canto superior direito.
 - Carregar em H para abrir ou fechar a ajuda no ecrã.
 - Carregar em ESC ou fechar a janela para sair.
+
+## Como funciona
+
+Em cada frame, o ciclo principal faz sempre os mesmos passos:
+
+1. Lê a imagem da webcam e espelha-a.
+2. Reconhece o gesto da mão. Cada gesto só conta uma vez, no momento em que começa.
+3. Procura objetos (de 5 em 5 frames) e a pose do corpo (de 3 em 3 frames), para a aplicação não ficar lenta.
+4. Deteta a face e desenha o chapéu com alpha blending: o canal de transparência do PNG diz quanto se vê do chapéu e quanto se vê do fundo.
+5. Escreve os textos e mostra a imagem.
+
+O tamanho do chapéu vem da largura da face e a inclinação vem da linha entre os olhos. As poses comparam distâncias com a largura dos ombros, por isso funcionam com a pessoa perto ou longe da câmara.
+
+## Limitações
+
+- Só há um chapéu de cada vez: com várias pessoas, fica na face maior, que é a mais próxima da câmara.
+- O detetor de faces precisa de ver a cara de frente. De perfil, o chapéu pode desaparecer.
+- Com pouca luz, os gestos e os objetos falham mais.
+- Para as poses, os ombros e as mãos têm de caber na imagem, por isso pode ser preciso afastar-se da câmara.
 
 ## Testes
 
