@@ -55,6 +55,15 @@ python src/main.py
 - Carregar em H para abrir ou fechar a ajuda no ecrã.
 - Carregar em ESC ou fechar a janela para sair.
 
+## Testes
+
+Os testes verificam a contagem dos gestos e o desenho dos chapéus. Não precisam da webcam nem dos modelos:
+
+```bash
+pip install pytest
+python -m pytest
+```
+
 ## Organização do código
 
 | Ficheiro | O que faz |
@@ -68,3 +77,4 @@ python src/main.py
 | `src/foto.py` | Guarda a foto com a data e a hora no nome |
 | `src/criar_chapeus.py` | Desenha os PNG dos chapéus com o OpenCV |
 | `src/descarregar_modelos.py` | Descarrega os pesos dos modelos |
+| `tests/` | Testes automáticos com o pytest |
