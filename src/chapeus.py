@@ -93,25 +93,32 @@ def sobrepor(frame, imagem, centro_x, centro_y):
 
 
 def efeito_da_pose(pose, agora):
-    """Devolve o que a pose faz ao chapeu: quanto ele sobe (em larguras da face)"""
+    """Devolve o que a pose faz ao chapeu:
+    quanto ele sobe (em larguras da face) e quantos graus roda
+    """
     if pose == "bracos_no_ar":
         #o seno anda entre -1 e 1, por isso o chapeu flutua para cima e para baixo
-        return 0.6 + 0.15 * math.sin(agora * 5)
+        return 0.6 + 0.15 * math.sin(agora * 5), 0
 
-    return 0.0
+    if pose == "pose_t":
+        #uma volta completa por segundo
+        return 0.2, agora * 360 % 360
+
+    return 0.0, 0
 
 
-def desenhar_chapeu(frame, chapeu, face, tamanho=1.0, altura_extra=0.0):
+def desenhar_chapeu(frame, chapeu, face, tamanho=1.0, altura_extra=0.0, rotacao=0):
     """Coloca o chapeu na cabeca, com o tamanho e a inclinacao da face
     tamanho = 1 e o normal, 1.2 e um chapeu 20% maior
     altura_extra = distancia a que o chapeu flutua, em larguras da face
+    rotacao = graus que o chapeu roda alem da inclinacao da face
     """
     altura_png, largura_png = chapeu["imagem"].shape[:2]
 
     largura = max(int(face["largura"] * chapeu["escala"] * tamanho), 1)
     altura = max(int(largura * altura_png / largura_png), 1)
     imagem = cv2.resize(chapeu["imagem"], (largura, altura), interpolation=cv2.INTER_AREA)
-    imagem = rodar(imagem, face["angulo"])
+    imagem = rodar(imagem, face["angulo"] + rotacao)
 
     #do meio dos olhos ate ao centro do chapeu, na direcao do topo da cabeca
     distancia = face["largura"] * (chapeu["subida"] + altura_extra) + altura / 2

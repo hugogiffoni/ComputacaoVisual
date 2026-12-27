@@ -17,6 +17,8 @@ Aplicação de Realidade Aumentada que coloca chapéus virtuais na cabeça do ut
 | Indicador para cima | Esconde ou volta a mostrar o chapéu | MediaPipe Gesture Recognizer |
 | Punho fechado | Contagem 3-2-1, flash e foto guardada na pasta `fotos/` | MediaPipe Gesture Recognizer |
 | Dois braços no ar | O chapéu flutua por cima da cabeça | MediaPipe Pose Landmarker |
+| Mão na cabeça | Três chapéus empilhados | MediaPipe Pose Landmarker |
+| Braços abertos em T | O chapéu dá voltas | MediaPipe Pose Landmarker |
 | Copo ou chávena na imagem | Chapéu de cozinheiro enquanto o objeto estiver à vista | YOLO11n (COCO) |
 | Garrafa na imagem | Chapéu de pirata enquanto o objeto estiver à vista | YOLO11n (COCO) |
 | Livro na imagem | Chapéu de estudante enquanto o objeto estiver à vista | YOLO11n (COCO) |
@@ -53,7 +55,7 @@ python src/main.py
 - Apontar o indicador para cima para esconder o chapéu, e repetir para o voltar a mostrar.
 - Manter o punho fechado cerca de 1 segundo para tirar uma foto. A foto é tirada 3 segundos depois, por isso há tempo para baixar a mão. Durante a contagem, o chapéu não muda.
 - Mostrar um copo, uma garrafa, um livro ou uma banana à câmara para aparecer o chapéu desse objeto.
-- Levantar os dois braços para fazer o chapéu flutuar. Para as poses, é preciso ver os ombros e as mãos na imagem.
+- Levantar os dois braços para fazer o chapéu flutuar, pôr a mão na cabeça para empilhar chapéus e abrir os braços em T para o chapéu dar voltas. Para as poses, é preciso ver os ombros e as mãos na imagem.
 - O número de frames por segundo (FPS) aparece no canto superior direito.
 - Carregar em H para abrir ou fechar a ajuda no ecrã.
 - Carregar em ESC ou fechar a janela para sair.

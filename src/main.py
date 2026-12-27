@@ -37,6 +37,9 @@ PASSO_TAMANHO = 0.2
 TAMANHO_MINIMO = 0.6
 TAMANHO_MAXIMO = 1.6
 
+#distancia entre os chapeus empilhados, em larguras da face
+ALTURA_PILHA = 0.5
+
 #segundos que o chapeu do objeto fica depois de o YOLO deixar de ver o objeto
 TEMPO_OBJETO = 1.0
 
@@ -203,8 +206,14 @@ def main():
                 face = None
 
             if face is not None and chapeu_visivel:
-                altura_extra = efeito_da_pose(pose, agora)
-                desenhar_chapeu(frame, chapeu, face, tamanho, altura_extra)
+                altura_extra, rotacao = efeito_da_pose(pose, agora)
+                desenhar_chapeu(frame, chapeu, face, tamanho, altura_extra, rotacao)
+
+                #mao na cabeca: empilha os dois chapeus seguintes em cima do atual
+                if pose == "mao_na_cabeca":
+                    for i in (1, 2):
+                        outro = chapeus[(chapeu_atual + i) % len(chapeus)]
+                        desenhar_chapeu(frame, outro, face, tamanho, i * ALTURA_PILHA)
 
             #Foto: guarda-se antes de escrever os textos, para nao aparecerem na imagem
             if hora_foto is not None:

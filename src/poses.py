@@ -15,7 +15,9 @@ PULSOS = (15, 16)
 
 #texto que aparece no ecra para cada pose
 NOMES_POSES = {
-    "bracos_no_ar": "bracos no ar"}
+    "bracos_no_ar": "bracos no ar",
+    "mao_na_cabeca": "mao na cabeca",
+    "pose_t": "bracos em T"}
 
 
 def criar_detetor_pose(caminho_modelo):
@@ -81,5 +83,21 @@ def descobrir_pose(pontos):
 
     if levantados == 2:
         return "bracos_no_ar"
+
+    #mao na cabeca: um pulso acima do nariz e perto dele
+    for pulso in pulsos:
+        if pulso["y"] < nariz["y"] and distancia(pulso, nariz) < ombros * 0.8:
+            return "mao_na_cabeca"
+
+    #pose T: os dois pulsos a altura dos ombros e muito afastados um do outro
+    if len(pulsos) == 2:
+        altura_ombros = (ombro1["y"] + ombro2["y"]) / 2
+        a_altura = 0
+        for pulso in pulsos:
+            if abs(pulso["y"] - altura_ombros) < ombros * 0.4:
+                a_altura += 1
+
+        if a_altura == 2 and distancia(pulsos[0], pulsos[1]) > ombros * 2.2:
+            return "pose_t"
 
     return None
