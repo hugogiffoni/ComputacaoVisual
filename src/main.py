@@ -34,6 +34,9 @@ AJUDA = [
 #frames seguidos que a webcam pode falhar antes de a aplicacao desistir
 MAXIMO_FALHAS = 30
 
+#segundos que o chapeu fica no sitio se a face deixar de ser detetada
+TEMPO_FACE = 0.3
+
 #segundos entre o punho fechado e a foto
 TEMPO_CONTAGEM = 3
 
@@ -144,6 +147,7 @@ def main():
     tamanho = 1.0
     chapeu_visivel = True
     face = None
+    hora_face = 0.0
     controlo = criar_controlo()
     hora_foto = None
     hora_mensagem = None
@@ -227,7 +231,14 @@ def main():
             if chapeu_objeto is not None:
                 chapeu = chapeu_objeto
 
-            face = suavizar(face, detetar_face(detetor_face, imagem_mp, tempo_ms))
+            face_nova = detetar_face(detetor_face, imagem_mp, tempo_ms)
+            if face_nova is not None:
+                face = suavizar(face, face_nova)
+                hora_face = agora
+            elif agora - hora_face > TEMPO_FACE:
+                #a pessoa saiu mesmo da imagem
+                face = None
+
             if face is not None and chapeu_visivel:
                 desenhar_chapeu(frame, chapeu, face, tamanho)
 
