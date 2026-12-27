@@ -152,6 +152,9 @@ def main():
                 #o resto da divisao faz voltar ao primeiro depois do ultimo
                 chapeu_atual = (chapeu_atual + 1) % len(chapeus)
 
+            elif gesto_novo == "Victory":
+                chapeu_atual = (chapeu_atual - 1) % len(chapeus)
+
             elif gesto_novo == "Closed_Fist":
                 hora_foto = agora + TEMPO_CONTAGEM
 
