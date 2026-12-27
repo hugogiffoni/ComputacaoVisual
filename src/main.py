@@ -5,6 +5,7 @@ import time
 
 import cv2
 import mediapipe as mp
+import numpy as np
 
 from chapeus import carregar_chapeus, desenhar_chapeu
 from face import criar_detetor, detetar_face, suavizar
@@ -22,6 +23,10 @@ TECLA_ESC = 27
 
 #segundos entre o punho fechado e a foto
 TEMPO_CONTAGEM = 3
+
+#segundos que dura o flash e segundos em que se ve a mensagem da foto
+TEMPO_FLASH = 0.4
+TEMPO_MENSAGEM = 2
 
 
 def abrir_camera():
@@ -64,6 +69,15 @@ def escrever_contagem(frame, segundos):
     cv2.putText(frame, texto, (x, y), cv2.FONT_HERSHEY_SIMPLEX, 6, (0, 255, 255), 12)
 
 
+def desenhar_flash(frame, passou):
+    """Clareia a imagem depois da foto: comeca branca e volta ao normal aos poucos"""
+    if passou < TEMPO_FLASH:
+        forca = 1 - passou / TEMPO_FLASH
+        branco = np.full_like(frame, 255)
+        #addWeighted mistura as duas imagens e escreve o resultado no proprio frame
+        cv2.addWeighted(branco, forca, frame, 1 - forca, 0, frame)
+
+
 def escrever_aviso(frame, agora):
     """Mostra o aviso do telemovel a piscar: metade do segundo visivel, metade escondido"""
     if agora % 1 < 0.5:
@@ -100,6 +114,8 @@ def main():
     face = None
     controlo = criar_controlo()
     hora_foto = None
+    hora_mensagem = None
+    mensagem = ""
     objetos = []
     num_frame = 0
     fps = 0.0
@@ -158,7 +174,20 @@ def main():
                     nome_foto = guardar_foto(frame)
                     if nome_foto is not None:
                         print(f"Foto guardada: {nome_foto}")
+                        mensagem = "Foto guardada!"
+                    else:
+                        mensagem = "Erro ao guardar a foto"
                     hora_foto = None
+                    hora_mensagem = agora
+
+            #Flash e mensagem, depois de a foto ja estar guardada
+            if hora_mensagem is not None:
+                passou = agora - hora_mensagem
+                desenhar_flash(frame, passou)
+                if passou < TEMPO_MENSAGEM:
+                    escrever(frame, mensagem, 10, 65)
+                else:
+                    hora_mensagem = None
 
             escrever(frame, f"Chapeu: {chapeus[chapeu_atual]['nome']}", 10, 30)
             escrever(frame, f"FPS: {fps:.0f}", frame.shape[1] - 100, 30)

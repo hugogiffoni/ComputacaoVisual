@@ -12,7 +12,7 @@ Aplicação de Realidade Aumentada que coloca chapéus virtuais na cabeça do ut
 |---|---|---|
 | Face detetada | Aparece um chapéu na cabeça, que segue a face e inclina com ela | MediaPipe Face Detector |
 | Palma aberta | Troca para o chapéu seguinte (cartola, coroa, cowboy, festa) | MediaPipe Gesture Recognizer |
-| Punho fechado | Contagem 3-2-1 e tira uma foto, guardada na pasta `fotos/` | MediaPipe Gesture Recognizer |
+| Punho fechado | Contagem 3-2-1, flash e foto guardada na pasta `fotos/` | MediaPipe Gesture Recognizer |
 | Telemóvel na imagem | Aviso "LARGA O TELEMÓVEL!" a piscar | YOLO11n (COCO) |
 
 ## Instalação
