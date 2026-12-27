@@ -16,6 +16,7 @@ Aplicação de Realidade Aumentada que coloca chapéus virtuais na cabeça do ut
 | Polegar para cima / para baixo | Chapéu maior / mais pequeno | MediaPipe Gesture Recognizer |
 | Indicador para cima | Esconde ou volta a mostrar o chapéu | MediaPipe Gesture Recognizer |
 | Punho fechado | Contagem 3-2-1, flash e foto guardada na pasta `fotos/` | MediaPipe Gesture Recognizer |
+| Dois braços no ar | O chapéu flutua por cima da cabeça | MediaPipe Pose Landmarker |
 | Copo ou chávena na imagem | Chapéu de cozinheiro enquanto o objeto estiver à vista | YOLO11n (COCO) |
 | Garrafa na imagem | Chapéu de pirata enquanto o objeto estiver à vista | YOLO11n (COCO) |
 | Livro na imagem | Chapéu de estudante enquanto o objeto estiver à vista | YOLO11n (COCO) |
@@ -37,6 +38,7 @@ O último comando descarrega os pesos dos modelos para a pasta `models/`. Os pes
 
 - [Face Detector](https://ai.google.dev/edge/mediapipe/solutions/vision/face_detector) (`blaze_face_short_range.tflite`)
 - [Gesture Recognizer](https://ai.google.dev/edge/mediapipe/solutions/vision/gesture_recognizer) (`gesture_recognizer.task`)
+- [Pose Landmarker](https://ai.google.dev/edge/mediapipe/solutions/vision/pose_landmarker) (`pose_landmarker_lite.task`)
 - [YOLO11n](https://docs.ultralytics.com/models/yolo11/) (`yolo11n.pt`)
 
 ## Utilização
@@ -51,6 +53,7 @@ python src/main.py
 - Apontar o indicador para cima para esconder o chapéu, e repetir para o voltar a mostrar.
 - Manter o punho fechado cerca de 1 segundo para tirar uma foto. A foto é tirada 3 segundos depois, por isso há tempo para baixar a mão. Durante a contagem, o chapéu não muda.
 - Mostrar um copo, uma garrafa, um livro ou uma banana à câmara para aparecer o chapéu desse objeto.
+- Levantar os dois braços para fazer o chapéu flutuar. Para as poses, é preciso ver os ombros e as mãos na imagem.
 - O número de frames por segundo (FPS) aparece no canto superior direito.
 - Carregar em H para abrir ou fechar a ajuda no ecrã.
 - Carregar em ESC ou fechar a janela para sair.
@@ -72,6 +75,7 @@ python -m pytest
 | `src/face.py` | Deteta a face e calcula a posição, o tamanho e a inclinação |
 | `src/gestos.py` | Reconhece o gesto da mão e decide quando ele começa |
 | `src/chapeus.py` | Carrega, roda e desenha os chapéus com transparência |
+| `src/poses.py` | Deteta os pontos do corpo e descobre a pose |
 | `src/objetos.py` | Deteta objetos com o YOLO |
 | `src/ecra.py` | Textos, contagem, flash, aviso e ajuda no ecrã |
 | `src/foto.py` | Guarda a foto com a data e a hora no nome |

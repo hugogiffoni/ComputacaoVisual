@@ -6,16 +6,18 @@ import time
 import cv2
 import mediapipe as mp
 
-from chapeus import CHAPEUS, CHAPEUS_OBJETOS, carregar_chapeus, desenhar_chapeu, escolher_chapeu_objeto
+from chapeus import CHAPEUS, CHAPEUS_OBJETOS, carregar_chapeus, desenhar_chapeu, efeito_da_pose, escolher_chapeu_objeto
 from ecra import desenhar_flash, escrever, escrever_ajuda, escrever_aviso, escrever_contagem
 from face import criar_detetor, detetar_face, suavizar
 from foto import guardar_foto
 from gestos import criar_controlo, criar_reconhecedor, gesto_comecou, reconhecer_gesto
 from objetos import FRAMES_ENTRE_DETECOES, TELEMOVEL, criar_detetor_objetos, detetar_objetos
+from poses import FRAMES_ENTRE_POSES, NOMES_POSES, criar_detetor_pose, descobrir_pose, detetar_pontos
 
 PASTA_MODELOS = os.path.join(os.path.dirname(__file__), "..", "models")
 MODELO_FACE = os.path.join(PASTA_MODELOS, "blaze_face_short_range.tflite")
 MODELO_GESTOS = os.path.join(PASTA_MODELOS, "gesture_recognizer.task")
+MODELO_POSE = os.path.join(PASTA_MODELOS, "pose_landmarker_lite.task")
 MODELO_OBJETOS = os.path.join(PASTA_MODELOS, "yolo11n.pt")
 
 JANELA = "Chapeu Maluco"
@@ -77,11 +79,20 @@ def main():
         print("Correr primeiro: python src/descarregar_modelos.py")
         return
 
+    #sem o modelo das poses a aplicacao funciona na mesma, so nao reage as poses
+    detetor_pose = None
+    if os.path.exists(MODELO_POSE):
+        detetor_pose = criar_detetor_pose(MODELO_POSE)
+    else:
+        print("Aviso: falta o modelo das poses. Correr: python src/descarregar_modelos.py")
+
     camera = abrir_camera()
     if not camera.isOpened():
         print("Erro: nao foi possivel abrir a webcam.")
         detetor_face.close()
         reconhecedor.close()
+        if detetor_pose is not None:
+            detetor_pose.close()
         return
 
     print("Webcam iniciada! Pressiona ESC para terminar.")
@@ -100,6 +111,8 @@ def main():
     chapeu_objeto = None
     hora_objeto = 0.0
     falhas = 0
+    pose = None
+    pose_anterior = None
     num_frame = 0
     fps = 0.0
     hora_anterior = time.monotonic()
@@ -159,6 +172,13 @@ def main():
             #Objetos: entre duas detecoes usa-se o resultado anterior
             if num_frame % FRAMES_ENTRE_DETECOES == 0:
                 objetos = detetar_objetos(detetor_objetos, frame)
+
+            #Pose do corpo: so conta se aparecer em duas detecoes seguidas
+            if detetor_pose is not None and num_frame % FRAMES_ENTRE_POSES == 0:
+                pose_nova = descobrir_pose(detetar_pontos(detetor_pose, imagem_mp, tempo_ms))
+                if pose_nova == pose_anterior:
+                    pose = pose_nova
+                pose_anterior = pose_nova
             num_frame += 1
 
             #o YOLO pode falhar um frame, por isso o chapeu do objeto fica mais um pouco
@@ -183,7 +203,8 @@ def main():
                 face = None
 
             if face is not None and chapeu_visivel:
-                desenhar_chapeu(frame, chapeu, face, tamanho)
+                altura_extra = efeito_da_pose(pose, agora)
+                desenhar_chapeu(frame, chapeu, face, tamanho, altura_extra)
 
             #Foto: guarda-se antes de escrever os textos, para nao aparecerem na imagem
             if hora_foto is not None:
@@ -214,6 +235,9 @@ def main():
             escrever(frame, "H: ajuda", frame.shape[1] - 115, 65)
             if mostrar_ajuda:
                 escrever_ajuda(frame)
+            #sem face nao ha chapeu, por isso tambem nao se mostra a pose
+            if pose is not None and face is not None:
+                escrever(frame, f"Pose: {NOMES_POSES[pose]}", 10, 100)
             if TELEMOVEL in objetos:
                 escrever_aviso(frame, agora)
 
@@ -232,6 +256,8 @@ def main():
         camera.release()
         detetor_face.close()
         reconhecedor.close()
+        if detetor_pose is not None:
+            detetor_pose.close()
         cv2.destroyAllWindows()
 
 

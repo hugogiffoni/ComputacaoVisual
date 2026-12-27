@@ -92,9 +92,19 @@ def sobrepor(frame, imagem, centro_x, centro_y):
     frame[y1:y2, x1:x2] = recorte[:, :, :3] * alfa + fundo * (1 - alfa)
 
 
-def desenhar_chapeu(frame, chapeu, face, tamanho=1.0):
+def efeito_da_pose(pose, agora):
+    """Devolve o que a pose faz ao chapeu: quanto ele sobe (em larguras da face)"""
+    if pose == "bracos_no_ar":
+        #o seno anda entre -1 e 1, por isso o chapeu flutua para cima e para baixo
+        return 0.6 + 0.15 * math.sin(agora * 5)
+
+    return 0.0
+
+
+def desenhar_chapeu(frame, chapeu, face, tamanho=1.0, altura_extra=0.0):
     """Coloca o chapeu na cabeca, com o tamanho e a inclinacao da face
     tamanho = 1 e o normal, 1.2 e um chapeu 20% maior
+    altura_extra = distancia a que o chapeu flutua, em larguras da face
     """
     altura_png, largura_png = chapeu["imagem"].shape[:2]
 
@@ -104,7 +114,7 @@ def desenhar_chapeu(frame, chapeu, face, tamanho=1.0):
     imagem = rodar(imagem, face["angulo"])
 
     #do meio dos olhos ate ao centro do chapeu, na direcao do topo da cabeca
-    distancia = face["largura"] * chapeu["subida"] + altura / 2
+    distancia = face["largura"] * (chapeu["subida"] + altura_extra) + altura / 2
     angulo = math.radians(face["angulo"])
     centro_x = face["x"] + distancia * math.sin(angulo)
     centro_y = face["y"] - distancia * math.cos(angulo)

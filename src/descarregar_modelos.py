@@ -10,6 +10,7 @@ ENDERECO = "https://storage.googleapis.com/mediapipe-models/"
 MODELOS = {
     "blaze_face_short_range.tflite": ENDERECO + "face_detector/blaze_face_short_range/float16/latest/blaze_face_short_range.tflite",
     "gesture_recognizer.task": ENDERECO + "gesture_recognizer/gesture_recognizer/float16/latest/gesture_recognizer.task",
+    "pose_landmarker_lite.task": ENDERECO + "pose_landmarker/pose_landmarker_lite/float16/latest/pose_landmarker_lite.task",
     "yolo11n.pt": "https://github.com/ultralytics/assets/releases/download/v8.4.0/yolo11n.pt"}
 
 
