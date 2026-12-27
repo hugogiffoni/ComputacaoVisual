@@ -79,11 +79,13 @@ def sobrepor(frame, imagem, centro_x, centro_y):
     frame[y1:y2, x1:x2] = recorte[:, :, :3] * alfa + fundo * (1 - alfa)
 
 
-def desenhar_chapeu(frame, chapeu, face):
-    """Coloca o chapeu na cabeca, com o tamanho e a inclinacao da face"""
+def desenhar_chapeu(frame, chapeu, face, tamanho=1.0):
+    """Coloca o chapeu na cabeca, com o tamanho e a inclinacao da face
+    tamanho = 1 e o normal, 1.2 e um chapeu 20% maior
+    """
     altura_png, largura_png = chapeu["imagem"].shape[:2]
 
-    largura = max(int(face["largura"] * chapeu["escala"]), 1)
+    largura = max(int(face["largura"] * chapeu["escala"] * tamanho), 1)
     altura = max(int(largura * altura_png / largura_png), 1)
     imagem = cv2.resize(chapeu["imagem"], (largura, altura), interpolation=cv2.INTER_AREA)
     imagem = rodar(imagem, face["angulo"])

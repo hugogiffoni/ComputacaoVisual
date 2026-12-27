@@ -24,6 +24,11 @@ TECLA_ESC = 27
 #segundos entre o punho fechado e a foto
 TEMPO_CONTAGEM = 3
 
+#o polegar muda o tamanho do chapeu 20% de cada vez, dentro destes limites
+PASSO_TAMANHO = 0.2
+TAMANHO_MINIMO = 0.6
+TAMANHO_MAXIMO = 1.6
+
 #segundos que dura o flash e segundos em que se ve a mensagem da foto
 TEMPO_FLASH = 0.4
 TEMPO_MENSAGEM = 2
@@ -111,6 +116,7 @@ def main():
     print("Webcam iniciada! Pressiona ESC para terminar.")
 
     chapeu_atual = 0
+    tamanho = 1.0
     face = None
     controlo = criar_controlo()
     hora_foto = None
@@ -155,6 +161,12 @@ def main():
             elif gesto_novo == "Victory":
                 chapeu_atual = (chapeu_atual - 1) % len(chapeus)
 
+            elif gesto_novo == "Thumb_Up":
+                tamanho = min(tamanho + PASSO_TAMANHO, TAMANHO_MAXIMO)
+
+            elif gesto_novo == "Thumb_Down":
+                tamanho = max(tamanho - PASSO_TAMANHO, TAMANHO_MINIMO)
+
             elif gesto_novo == "Closed_Fist":
                 hora_foto = agora + TEMPO_CONTAGEM
 
@@ -166,7 +178,7 @@ def main():
             #Chapeu na cabeca
             face = suavizar(face, detetar_face(detetor_face, imagem_mp, tempo_ms))
             if face is not None:
-                desenhar_chapeu(frame, chapeus[chapeu_atual], face)
+                desenhar_chapeu(frame, chapeus[chapeu_atual], face, tamanho)
 
             #Foto: guarda-se antes de escrever os textos, para nao aparecerem na imagem
             if hora_foto is not None:
