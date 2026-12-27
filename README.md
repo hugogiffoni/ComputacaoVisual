@@ -14,6 +14,7 @@ Aplicação de Realidade Aumentada que coloca chapéus virtuais na cabeça do ut
 | Palma aberta | Troca para o chapéu seguinte (cartola, coroa, cowboy, festa) | MediaPipe Gesture Recognizer |
 | Dois dedos em V | Volta ao chapéu anterior | MediaPipe Gesture Recognizer |
 | Polegar para cima / para baixo | Chapéu maior / mais pequeno | MediaPipe Gesture Recognizer |
+| Indicador para cima | Esconde ou volta a mostrar o chapéu | MediaPipe Gesture Recognizer |
 | Punho fechado | Contagem 3-2-1, flash e foto guardada na pasta `fotos/` | MediaPipe Gesture Recognizer |
 | Telemóvel na imagem | Aviso "LARGA O TELEMÓVEL!" a piscar | YOLO11n (COCO) |
 
@@ -43,6 +44,7 @@ python src/main.py
 - Abrir a palma da mão em frente à câmara para trocar de chapéu. Para trocar outra vez, fechar ou baixar a mão e voltar a abrir.
 - Fazer um V com dois dedos para voltar ao chapéu anterior.
 - Pôr o polegar para cima para aumentar o chapéu, ou para baixo para o diminuir.
+- Apontar o indicador para cima para esconder o chapéu, e repetir para o voltar a mostrar.
 - Manter o punho fechado cerca de 1 segundo para tirar uma foto. A foto é tirada 3 segundos depois, por isso há tempo para baixar a mão. Durante a contagem, o chapéu não muda.
 - O número de frames por segundo (FPS) aparece no canto superior direito.
 - Carregar em ESC para sair.

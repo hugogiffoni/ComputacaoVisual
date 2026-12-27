@@ -117,6 +117,7 @@ def main():
 
     chapeu_atual = 0
     tamanho = 1.0
+    chapeu_visivel = True
     face = None
     controlo = criar_controlo()
     hora_foto = None
@@ -167,6 +168,9 @@ def main():
             elif gesto_novo == "Thumb_Down":
                 tamanho = max(tamanho - PASSO_TAMANHO, TAMANHO_MINIMO)
 
+            elif gesto_novo == "Pointing_Up":
+                chapeu_visivel = not chapeu_visivel
+
             elif gesto_novo == "Closed_Fist":
                 hora_foto = agora + TEMPO_CONTAGEM
 
@@ -177,7 +181,7 @@ def main():
 
             #Chapeu na cabeca
             face = suavizar(face, detetar_face(detetor_face, imagem_mp, tempo_ms))
-            if face is not None:
+            if face is not None and chapeu_visivel:
                 desenhar_chapeu(frame, chapeus[chapeu_atual], face, tamanho)
 
             #Foto: guarda-se antes de escrever os textos, para nao aparecerem na imagem
