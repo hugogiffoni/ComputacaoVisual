@@ -115,6 +115,32 @@ def desenhar_pirata():
     return img
 
 
+def desenhar_estudante():
+    img = nova_imagem()
+    #parte que encaixa na cabeca
+    poligono(img, [(450, 700), (1150, 700), (1150, 1100), (450, 1100)], CINZENTO)
+    cv2.ellipse(img, (800, 1100), (350, 70), 0, 0, 360, CINZENTO, -1)
+    #tabuleiro
+    poligono(img, [(800, 330), (1530, 620), (800, 910), (70, 620)], PRETO)
+    #cordao com a borla
+    cv2.line(img, (800, 620), (1330, 700), AMARELO, 25)
+    cv2.line(img, (1330, 700), (1330, 1000), AMARELO, 25)
+    poligono(img, [(1290, 980), (1370, 980), (1400, 1180), (1260, 1180)], DOURADO)
+    return img
+
+
+def desenhar_banana():
+    img = nova_imagem()
+    #cascas a cair para os lados
+    poligono(img, [(800, 380), (420, 560), (180, 1150), (330, 1200), (620, 850), (800, 760)], AMARELO)
+    poligono(img, [(800, 380), (1180, 560), (1420, 1150), (1270, 1200), (980, 850), (800, 760)], AMARELO)
+    poligono(img, [(800, 380), (560, 700), (640, 1200), (800, 1280), (960, 1200), (1040, 700)], DOURADO)
+    #pe da banana
+    poligono(img, [(740, 180), (860, 180), (880, 480), (720, 480)], AMARELO)
+    cv2.rectangle(img, (735, 130), (865, 210), CASTANHO_ESCURO, -1)
+    return img
+
+
 def recortar(imagem):
     """Tira as margens transparentes, para a base do chapeu ficar no fundo da imagem"""
     x, y, w, h = cv2.boundingRect(imagem[:, :, 3])
@@ -130,7 +156,9 @@ def main():
         "cowboy": desenhar_cowboy(),
         "festa": desenhar_festa(),
         "cozinheiro": desenhar_cozinheiro(),
-        "pirata": desenhar_pirata()}
+        "pirata": desenhar_pirata(),
+        "estudante": desenhar_estudante(),
+        "banana": desenhar_banana()}
 
     for nome in desenhos:
         chapeu = recortar(desenhos[nome])

@@ -17,7 +17,9 @@ CHAPEUS = [
 #chapeus que so aparecem quando o YOLO encontra um objeto (nome do objeto no COCO)
 CHAPEUS_OBJETOS = [
     {"nome": "cozinheiro", "escala": 1.20, "subida": 0.40, "objeto": "cup"},
-    {"nome": "pirata", "escala": 1.80, "subida": 0.35, "objeto": "bottle"}]
+    {"nome": "pirata", "escala": 1.80, "subida": 0.35, "objeto": "bottle"},
+    {"nome": "estudante", "escala": 1.75, "subida": 0.35, "objeto": "book"},
+    {"nome": "banana", "escala": 1.45, "subida": 0.30, "objeto": "banana"}]
 
 
 def carregar_chapeus(lista):
