@@ -64,6 +64,7 @@ python src/main.py
 | `src/gestos.py` | Reconhece o gesto da mão e decide quando ele começa |
 | `src/chapeus.py` | Carrega, roda e desenha os chapéus com transparência |
 | `src/objetos.py` | Deteta objetos com o YOLO |
+| `src/ecra.py` | Textos, contagem, flash, aviso e ajuda no ecrã |
 | `src/foto.py` | Guarda a foto com a data e a hora no nome |
 | `src/criar_chapeus.py` | Desenha os PNG dos chapéus com o OpenCV |
 | `src/descarregar_modelos.py` | Descarrega os pesos dos modelos |
