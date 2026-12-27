@@ -19,6 +19,7 @@ PULSOS = (15, 16)
 #texto que aparece no ecra para cada pose
 NOMES_POSES = {
     "bracos_no_ar": "bracos no ar",
+    "braco_no_ar": "um braco no ar",
     "mao_na_cabeca": "mao na cabeca",
     "pose_t": "bracos em T",
     "inclinado_esquerda": "inclinado para a esquerda",
@@ -88,6 +89,8 @@ def descobrir_pose(pontos):
 
     if levantados == 2:
         return "bracos_no_ar"
+    if levantados == 1:
+        return "braco_no_ar"
 
     #mao na cabeca: um pulso acima do nariz e perto dele
     for pulso in pulsos:

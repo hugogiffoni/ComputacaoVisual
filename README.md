@@ -17,6 +17,7 @@ Aplicação de Realidade Aumentada que coloca chapéus virtuais na cabeça do ut
 | Indicador para cima | Esconde ou volta a mostrar o chapéu | MediaPipe Gesture Recognizer |
 | Punho fechado | Contagem 3-2-1, flash e foto guardada na pasta `fotos/` | MediaPipe Gesture Recognizer |
 | Dois braços no ar | O chapéu flutua por cima da cabeça | MediaPipe Pose Landmarker |
+| Um braço no ar | O chapéu dá saltinhos, como a cumprimentar | MediaPipe Pose Landmarker |
 | Mão na cabeça | Três chapéus empilhados | MediaPipe Pose Landmarker |
 | Braços abertos em T | O chapéu dá voltas | MediaPipe Pose Landmarker |
 | Tronco inclinado para um lado | O chapéu descai para esse lado | MediaPipe Pose Landmarker |
@@ -56,14 +57,14 @@ python src/main.py
 - Apontar o indicador para cima para esconder o chapéu, e repetir para o voltar a mostrar.
 - Manter o punho fechado cerca de 1 segundo para tirar uma foto. A foto é tirada 3 segundos depois, por isso há tempo para baixar a mão. Durante a contagem, o chapéu não muda.
 - Mostrar um copo, uma garrafa, um livro ou uma banana à câmara para aparecer o chapéu desse objeto.
-- Levantar os dois braços para fazer o chapéu flutuar, pôr a mão na cabeça para empilhar chapéus e abrir os braços em T para o chapéu dar voltas. Ao inclinar o tronco, o chapéu descai para esse lado. Para as poses, é preciso ver os ombros e as mãos na imagem.
+- Levantar um braço bem alto para o chapéu dar saltinhos, levantar os dois para o fazer flutuar, pôr a mão na cabeça para empilhar chapéus e abrir os braços em T para o chapéu dar voltas. Ao inclinar o tronco, o chapéu descai para esse lado. Para as poses, é preciso ver os ombros e as mãos na imagem.
 - O número de frames por segundo (FPS) aparece no canto superior direito.
 - Carregar em H para abrir ou fechar a ajuda no ecrã.
 - Carregar em ESC ou fechar a janela para sair.
 
 ## Testes
 
-Os testes verificam a contagem dos gestos e o desenho dos chapéus. Não precisam da webcam nem dos modelos:
+Os testes verificam a contagem dos gestos, as regras das poses e o desenho dos chapéus. Não precisam da webcam nem dos modelos:
 
 ```bash
 pip install pytest

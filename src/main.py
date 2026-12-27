@@ -241,12 +241,12 @@ def main():
 
             escrever(frame, f"Chapeu: {chapeu['nome']}", 10, 30)
             escrever(frame, f"FPS: {fps:.0f}", frame.shape[1] - 100, 30)
-            escrever(frame, "H: ajuda", frame.shape[1] - 115, 65)
-            if mostrar_ajuda:
-                escrever_ajuda(frame)
             #sem face nao ha chapeu, por isso tambem nao se mostra a pose
             if pose is not None and face is not None:
                 escrever(frame, f"Pose: {NOMES_POSES[pose]}", 10, 100)
+            escrever(frame, "H: ajuda", frame.shape[1] - 115, 65)
+            if mostrar_ajuda:
+                escrever_ajuda(frame)
             if TELEMOVEL in objetos:
                 escrever_aviso(frame, agora)
 

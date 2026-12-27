@@ -100,6 +100,10 @@ def efeito_da_pose(pose, agora):
         #o seno anda entre -1 e 1, por isso o chapeu flutua para cima e para baixo
         return 0.6 + 0.15 * math.sin(agora * 5), 0
 
+    if pose == "braco_no_ar":
+        #o abs tira os valores negativos, por isso o chapeu da saltinhos, como a cumprimentar
+        return 0.4 * abs(math.sin(agora * 6)), 0
+
     if pose == "pose_t":
         #uma volta completa por segundo
         return 0.2, agora * 360 % 360

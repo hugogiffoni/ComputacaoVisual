@@ -9,6 +9,7 @@ AJUDA = [
     "Indicador: esconder/mostrar",
     "Punho fechado: foto",
     "Copo, garrafa, livro, banana: chapeu especial",
+    "Bracos no ar, em T ou mao na cabeca: truques",
     "ESC: sair"]
 
 #segundos que dura o flash
