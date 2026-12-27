@@ -53,7 +53,7 @@ python src/main.py
 - Mostrar um copo, uma garrafa, um livro ou uma banana à câmara para aparecer o chapéu desse objeto.
 - O número de frames por segundo (FPS) aparece no canto superior direito.
 - Carregar em H para abrir ou fechar a ajuda no ecrã.
-- Carregar em ESC para sair.
+- Carregar em ESC ou fechar a janela para sair.
 
 ## Organização do código
 

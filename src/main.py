@@ -31,6 +31,9 @@ AJUDA = [
     "Copo, garrafa, livro, banana: chapeu especial",
     "ESC: sair"]
 
+#frames seguidos que a webcam pode falhar antes de a aplicacao desistir
+MAXIMO_FALHAS = 30
+
 #segundos entre o punho fechado e a foto
 TEMPO_CONTAGEM = 3
 
@@ -149,6 +152,7 @@ def main():
     objetos = []
     chapeu_objeto = None
     hora_objeto = 0.0
+    falhas = 0
     num_frame = 0
     fps = 0.0
     hora_anterior = time.monotonic()
@@ -159,8 +163,14 @@ def main():
         while True:
             ret, frame = camera.read()
             if not ret:
-                print("Erro ao capturar imagem.")
-                break
+                #um frame perdido nao e grave, so se desiste depois de muitos seguidos
+                falhas += 1
+                if falhas >= MAXIMO_FALHAS:
+                    print("Erro: a webcam deixou de responder.")
+                    break
+                time.sleep(0.05)
+                continue
+            falhas = 0
 
             #espelhar a imagem, para funcionar como um espelho
             frame = cv2.flip(frame, 1)
@@ -259,6 +269,10 @@ def main():
                 break
             if tecla in (ord("h"), ord("H")):
                 mostrar_ajuda = not mostrar_ajuda
+
+            #fechar a janela no X tambem termina o programa
+            if cv2.getWindowProperty(JANELA, cv2.WND_PROP_VISIBLE) < 1:
+                break
 
     finally:
         camera.release()
