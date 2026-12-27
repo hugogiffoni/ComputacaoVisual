@@ -105,3 +105,7 @@ python -m pytest
 | `src/criar_chapeus.py` | Desenha os PNG dos chapéus com o OpenCV |
 | `src/descarregar_modelos.py` | Descarrega os pesos dos modelos |
 | `tests/` | Testes automáticos com o pytest |
+
+## Declaração de uso de IA
+
+Usei o Claude (Anthropic) neste projeto, com o conhecimento do docente. A partir da minha proposta e das minhas indicações, a IA escreveu grande parte do código (`src/` e `tests/`), limpou-o e deixou-o mais fluido, ajudou a encontrar erros e apoiou a escrever o README. As decisões e os testes com a webcam foram meus.
